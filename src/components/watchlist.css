@@ -109,3 +109,154 @@
     grid-template-columns: 1fr;
   }
 }
+
+.watchlist-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.watchlist-tab {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+}
+
+.watchlist-tab:hover {
+  border-color: #a78bfa;
+}
+
+.watchlist-tab.is-active {
+  background: rgba(124, 77, 204, 0.35);
+  border-color: #a78bfa;
+}
+
+.watchlist-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.watchlist-new,
+.watchlist-manage {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.watchlist-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1.5rem;
+}
+
+.watchlist-suggestion {
+  padding: 0.3rem 0.8rem;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.watchlist-suggestion:hover {
+  border-color: #a78bfa;
+  color: #fff;
+}
+.watchlist-toggle-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.watchlist-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 50;
+  width: 280px;
+  max-width: 90vw;
+  padding: 0.6rem;
+  background: #1a1426;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.watchlist-menu-title {
+  margin: 0;
+  padding: 0.25rem 0.6rem 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a78bfa;
+}
+
+.watchlist-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.watchlist-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.watchlist-menu-item.is-on {
+  background: rgba(124, 77, 204, 0.18);
+}
+
+.watchlist-menu-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #fff;
+}
+
+.watchlist-menu-item.is-on .watchlist-menu-check {
+  background: #7c4dcc;
+  border-color: #7c4dcc;
+}
+
+.watchlist-menu-new {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.watchlist-menu-new input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+  padding-left: 0.9rem;
+}
+
+.watchlist-menu-new .btn {
+  border-radius: 999px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
