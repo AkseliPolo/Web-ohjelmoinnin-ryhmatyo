@@ -4,7 +4,11 @@ import {
   getMyWatchlist,
   checkWatchlist,
   addMovie,
-  removeMovie
+  removeMovie,
+  getMyLists,
+  addList,
+  editList,
+  removeList
 } from '../controllers/WatchlistController.js'
 import {
   getShareLink,
@@ -19,6 +23,11 @@ router.use(auth)
 router.get('/share', getShareLink)
 router.post('/share', createShareLink)
 router.delete('/share', revokeShareLink)
+
+router.get('/lists', getMyLists)
+router.post('/lists', addList)
+router.patch('/lists/:listId', editList)
+router.delete('/lists/:listId', removeList)
 
 router.get('/', getMyWatchlist)
 router.get('/:tmdbId', checkWatchlist)
