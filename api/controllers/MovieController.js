@@ -11,11 +11,13 @@ import {
   searchMovies,
   searchPeople
 } from '../services/tmdb.js'
+import { httpError } from '../services/httpHelpers.js'
 
-const badRequest = (message) => {
-  const error = new Error(message)
-  error.status = 400
-  return error
+const badRequest = (message) => httpError(400, message)
+
+const parseMovieId = (value) => {
+  if (!/^[1-9]\d*$/.test(value)) throw badRequest('Elokuvan tunniste on virheellinen')
+  return value
 }
 
 const isMissing = (value) => value === undefined || value === ''
@@ -114,8 +116,7 @@ const genres = async (req, res, next) => {
 
 const getMovie = async (req, res, next) => {
   try {
-    if (!/^[1-9]\d*$/.test(req.params.id)) throw badRequest('Elokuvan tunniste on virheellinen')
-    res.status(200).json(await getMovieDetails(req.params.id))
+    res.status(200).json(await getMovieDetails(parseMovieId(req.params.id)))
   } catch (error) {
     next(error)
   }
@@ -123,8 +124,7 @@ const getMovie = async (req, res, next) => {
 
 const recommendations = async (req, res, next) => {
   try {
-    if (!/^[1-9]\d*$/.test(req.params.id)) throw badRequest('Elokuvan tunniste on virheellinen')
-    res.status(200).json(await getRecommendations(req.params.id))
+    res.status(200).json(await getRecommendations(parseMovieId(req.params.id)))
   } catch (error) {
     next(error)
   }
@@ -132,8 +132,7 @@ const recommendations = async (req, res, next) => {
 
 const availability = async (req, res, next) => {
   try {
-    if (!/^[1-9]\d*$/.test(req.params.id)) throw badRequest('Elokuvan tunniste on virheellinen')
-    res.status(200).json(await getMovieAvailability(req.params.id))
+    res.status(200).json(await getMovieAvailability(parseMovieId(req.params.id)))
   } catch (error) {
     next(error)
   }

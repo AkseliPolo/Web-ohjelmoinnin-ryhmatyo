@@ -1,8 +1,6 @@
 import {
   getLinkProblem,
   createGroupInviteLink,
-  listGroupInviteLinks,
-  revokeGroupInviteLink,
   getInviteByToken,
   joinViaInvite
 } from '../models/ShareLink.js'
@@ -39,30 +37,6 @@ const createLink = async (req, res, next) => {
 
     const link = await createGroupInviteLink(groupId, req.user.id, expiresAt, maxUses)
     res.status(201).json(link)
-  } catch (error) {
-    next(error)
-  }
-}
-
-const listLinks = async (req, res, next) => {
-  try {
-    const groupId = parseId(req.params.id)
-    await requireAdmin(groupId, req.user.id)
-    res.status(200).json(await listGroupInviteLinks(groupId))
-  } catch (error) {
-    next(error)
-  }
-}
-
-const revokeLink = async (req, res, next) => {
-  try {
-    const groupId = parseId(req.params.id)
-    const linkId = parseId(req.params.linkId)
-    await requireAdmin(groupId, req.user.id)
-
-    const revoked = await revokeGroupInviteLink(groupId, linkId)
-    if (!revoked) throw httpError(404, 'Linkkiä ei löytynyt tai se on jo peruttu')
-    res.status(200).json({ id: revoked.id, revoked: true })
   } catch (error) {
     next(error)
   }
@@ -106,4 +80,4 @@ const joinInvite = async (req, res, next) => {
   }
 }
 
-export { createLink, listLinks, revokeLink, previewInvite, joinInvite }
+export { createLink, previewInvite, joinInvite }

@@ -6,20 +6,12 @@ import {
   deleteReview
 } from '../models/Review.js'
 import { ensureMovie } from '../services/movieCache.js'
+import { httpError, parseId } from '../services/httpHelpers.js'
 
-const httpError = (status, message) => {
-  const error = new Error(message)
-  error.status = status
-  return error
-}
-
-const validRating = (rating) =>
-  Number.isInteger(rating) && rating >= 1 && rating <= 5
-
-const parseId = (value) => {
-  const id = Number(value)
-  if (!Number.isInteger(id) || id < 1) throw httpError(400, 'Virheellinen id')
-  return id
+const checkRating = (rating) => {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw httpError(400, 'Arvosanan pitää olla kokonaisluku 1–5')
+  }
 }
 
 const getMovieReviews = async (req, res, next) => {
@@ -44,10 +36,7 @@ const saveReview = async (req, res, next) => {
   try {
     const tmdbId = parseId(req.params.movieId)
     const { rating, body } = req.body || {}
-    if (!validRating(rating)) {
-      throw httpError(400, 'Arvosanan pitää olla kokonaisluku 1–5')
-    }
-
+    checkRating(rating)
     const movieId = await ensureMovie(tmdbId)
     const review = await upsertReview(req.user.id, movieId, rating, body || null)
     res.status(201).json({ ...review, tmdb_id: tmdbId })
@@ -60,10 +49,7 @@ const editReview = async (req, res, next) => {
   try {
     const id = parseId(req.params.id)
     const { rating, body } = req.body || {}
-    if (!validRating(rating)) {
-      throw httpError(400, 'Arvosanan pitää olla kokonaisluku 1–5')
-    }
-
+    checkRating(rating)
     const review = await updateReview(id, req.user.id, rating, body || null)
     if (!review) throw httpError(404, 'Arvostelua ei löytynyt tai se ei ole sinun')
     res.status(200).json(review)

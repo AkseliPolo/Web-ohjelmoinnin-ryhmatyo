@@ -14,24 +14,17 @@ const GROUPS = [
 const formatDate = (date) => new Date(date).toLocaleDateString('fi-FI')
 
 function TheaterInfo({ theaters }) {
-  if (theaters.status === 'now') {
-    return (
-      <div className="availability-theater">
-        <span className="availability-badge">Elokuvateattereissa nyt</span>
-        <span className="text-secondary">Ensi-ilta Suomessa {formatDate(theaters.releaseDate)}</span>
-        <a href={FINNKINO_URL} target="_blank" rel="noreferrer">Katso näytösajat Finnkinosta</a>
-      </div>
-    )
-  }
-  if (theaters.status === 'upcoming') {
-    return (
-      <div className="availability-theater">
-        <span className="availability-badge availability-badge-upcoming">Tulossa teattereihin</span>
-        <span className="text-secondary">Ensi-ilta Suomessa {formatDate(theaters.releaseDate)}</span>
-      </div>
-    )
-  }
-  return null
+  if (theaters.status === 'none') return null
+  const now = theaters.status === 'now'
+  return (
+    <div className="availability-theater">
+      <span className={now ? 'availability-badge' : 'availability-badge availability-badge-upcoming'}>
+        {now ? 'Elokuvateattereissa nyt' : 'Tulossa teattereihin'}
+      </span>
+      <span className="text-secondary">Ensi-ilta Suomessa {formatDate(theaters.releaseDate)}</span>
+      {now && <a href={FINNKINO_URL} target="_blank" rel="noreferrer">Katso näytösajat Finnkinosta</a>}
+    </div>
+  )
 }
 
 function ProviderGroup({ label, providers, link }) {
