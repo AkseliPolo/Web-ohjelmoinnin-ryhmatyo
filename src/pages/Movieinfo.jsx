@@ -5,6 +5,7 @@ import WatchlistButton from '../components/WatchlistButton'
 import { ReviewForm, ReviewList } from '../components/MovieReviews'
 import { useMovieReviews } from '../components/useMovieReviews'
 import SimilarMovies from '../components/SimilarMovies'
+import MovieAvailability from '../components/MovieAvailability'
 import './movieinfo.css'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
@@ -99,6 +100,8 @@ function MovieDetailsPage() {
               </p>
             </div>
           )}
+
+          <MovieAvailability movieId={id} />
 
           <ReviewList reviews={reviews} />
         </div>

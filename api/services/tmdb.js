@@ -196,7 +196,60 @@ const getPopularPeople = async () => {
     }))
 }
 
+const LOGO_URL = 'https://image.tmdb.org/t/p/w92'
+const THEATRICAL_TYPES = [2, 3]
+const THEATER_RUN_DAYS = 60
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const findFinnishReleases = (releaseDates) => {
+  const finland = (releaseDates?.results || []).find((country) => country.iso_3166_1 === 'FI')
+  return finland ? finland.release_dates : []
+}
+
+const findFinnishTheatricalDate = (releaseDates) => {
+  const dates = findFinnishReleases(releaseDates)
+    .filter((release) => THEATRICAL_TYPES.includes(release.type))
+    .map((release) => release.release_date.slice(0, 10))
+    .sort()
+  return dates[0] || null
+}
+
+const getTheaterStatus = (date) => {
+  if (!date) return 'none'
+  const daysSince = (Date.now() - new Date(date).getTime()) / DAY_MS
+  if (daysSince < 0) return 'upcoming'
+  if (daysSince <= THEATER_RUN_DAYS) return 'now'
+  return 'none'
+}
+
+const toProviders = (providers = []) => providers.map((provider) => ({
+  id: provider.provider_id,
+  name: provider.provider_name,
+  logoUrl: provider.logo_path ? `${LOGO_URL}${provider.logo_path}` : null
+}))
+
+const toWatchOptions = (finland) => {
+  if (!finland) return null
+  return {
+    link: finland.link,
+    stream: toProviders(finland.flatrate),
+    free: toProviders([...(finland.free || []), ...(finland.ads || [])]),
+    rent: toProviders(finland.rent),
+    buy: toProviders(finland.buy)
+  }
+}
+
+const getMovieAvailability = async (id) => {
+  const movie = await tmdbGet(`/movie/${id}`, { append_to_response: 'release_dates,watch/providers' })
+  const releaseDate = findFinnishTheatricalDate(movie.release_dates)
+  return {
+    theaters: { status: getTheaterStatus(releaseDate), releaseDate },
+    watch: toWatchOptions(movie['watch/providers']?.results?.FI)
+  }
+}
+
 export {
+  getMovieAvailability,
   searchMovies,
   discoverMovies,
   getGenres,
