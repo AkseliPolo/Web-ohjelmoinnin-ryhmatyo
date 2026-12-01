@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import {
+  availability,
   discover,
   featured,
   genres,
@@ -23,6 +24,7 @@ router.get('/discover', discover)
 router.get('/genres', genres)
 router.get('/people', people)
 router.get('/:id/recommendations', recommendations)
+router.get('/:id/availability', availability)
 router.get('/:id', getMovie)
 
 export default router

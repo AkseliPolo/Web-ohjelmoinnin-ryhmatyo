@@ -3,6 +3,7 @@ import {
   getFeaturedMovies,
   getGenres,
   getLatestMovies,
+  getMovieAvailability,
   getMovieDetails,
   getPopularMovies,
   getPopularPeople,
@@ -129,6 +130,15 @@ const recommendations = async (req, res, next) => {
   }
 }
 
+const availability = async (req, res, next) => {
+  try {
+    if (!/^[1-9]\d*$/.test(req.params.id)) throw badRequest('Elokuvan tunniste on virheellinen')
+    res.status(200).json(await getMovieAvailability(req.params.id))
+  } catch (error) {
+    next(error)
+  }
+}
+
 const featured = async (req, res, next) => {
   try {
     res.status(200).json(await getFeaturedMovies(5))
@@ -161,4 +171,4 @@ const popularPeople = async (req, res, next) => {
   }
 }
 
-export { search, discover, genres, getMovie, featured, people, recommendations, popularMovies, latestMovies, popularPeople }
+export { availability, search, discover, genres, getMovie, featured, people, recommendations, popularMovies, latestMovies, popularPeople }
