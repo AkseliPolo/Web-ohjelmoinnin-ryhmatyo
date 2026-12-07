@@ -59,9 +59,6 @@ const getListIdsWithMovie = async (userId, tmdbId) => {
   return result.rows.map((row) => row.id)
 }
 
-const isInWatchlist = async (userId, tmdbId) =>
-  (await getListIdsWithMovie(userId, tmdbId)).length > 0
-
 const getLists = async (userId) => {
   const result = await pool.query(
     `SELECT w.id, w.name, w.created_at, COUNT(wi.movie_id)::int AS item_count
@@ -116,7 +113,6 @@ export {
   getWatchlist,
   addToWatchlist,
   removeFromWatchlist,
-  isInWatchlist,
   getListIdsWithMovie,
   getLists,
   createList,

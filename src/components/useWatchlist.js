@@ -2,19 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../api'
 
-const PATHS = {
-  list: (listId) => (listId ? `/api/watchlist?list=${listId}` : '/api/watchlist'),
-  item: (movieId, listId) =>
-    listId ? `/api/watchlist/${movieId}?list=${listId}` : `/api/watchlist/${movieId}`,
-  lists: '/api/watchlist/lists',
-  listById: (listId) => `/api/watchlist/lists/${listId}`
-}
-
 const errorText = (err) =>
   err.status === 401 ? 'Kirjautuminen on vanhentunut, kirjaudu uudelleen sisään.' : err.message
-
-export const itemMovieId = (item) =>
-  String(item.tmdb_id ?? item.tmdbId ?? item.movie_id ?? item.movieId)
 
 export function useWatchlist() {
   const { user } = useAuth()
@@ -27,10 +16,11 @@ export function useWatchlist() {
 
   const load = useCallback(() => {
     if (!user) return Promise.resolve()
-    return Promise.all([apiFetch(PATHS.list(activeList)), apiFetch(PATHS.lists)])
+    const itemsPath = activeList ? `/api/watchlist?list=${activeList}` : '/api/watchlist'
+    return Promise.all([apiFetch(itemsPath), apiFetch('/api/watchlist/lists')])
       .then(([itemData, listData]) => {
-        setItems(Array.isArray(itemData) ? itemData : [])
-        setLists(Array.isArray(listData) ? listData : [])
+        setItems(itemData)
+        setLists(listData)
         setError('')
       })
       .catch((err) => setError(errorText(err)))
@@ -41,39 +31,11 @@ export function useWatchlist() {
     load()
   }, [load])
 
-  const change = async (request) => {
+  const run = async (action) => {
     setBusy(true)
     setError('')
     try {
-      await request()
-      await load()
-    } catch (err) {
-      setError(errorText(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const add = (movieId) =>
-    change(() =>
-      apiFetch(PATHS.item(movieId), {
-        method: 'POST',
-        body: JSON.stringify(activeList ? { listId: activeList } : {})
-      })
-    )
-
-  const remove = (movieId) =>
-    change(() => apiFetch(PATHS.item(movieId, activeList), { method: 'DELETE' }))
-
-  const createList = async (name) => {
-    setBusy(true)
-    setError('')
-    try {
-      const list = await apiFetch(PATHS.lists, {
-        method: 'POST',
-        body: JSON.stringify({ name })
-      })
-      setActiveList(String(list.id))
+      await action()
       return true
     } catch (err) {
       setError(errorText(err))
@@ -83,42 +45,47 @@ export function useWatchlist() {
     }
   }
 
+  const remove = (movieId) =>
+    run(async () => {
+      const query = activeList ? `?list=${activeList}` : ''
+      await apiFetch(`/api/watchlist/${movieId}${query}`, { method: 'DELETE' })
+      await load()
+    })
+
+  const createList = (name) =>
+    run(async () => {
+      const list = await apiFetch('/api/watchlist/lists', {
+        method: 'POST',
+        body: JSON.stringify({ name })
+      })
+      setActiveList(String(list.id))
+    })
+
   const renameList = (listId, name) =>
-    change(() =>
-      apiFetch(PATHS.listById(listId), {
+    run(async () => {
+      await apiFetch(`/api/watchlist/lists/${listId}`, {
         method: 'PATCH',
         body: JSON.stringify({ name })
       })
-    )
+      await load()
+    })
 
-  const deleteList = async (listId) => {
-    setBusy(true)
-    setError('')
-    try {
-      await apiFetch(PATHS.listById(listId), { method: 'DELETE' })
+  const deleteList = (listId) =>
+    run(async () => {
+      await apiFetch(`/api/watchlist/lists/${listId}`, { method: 'DELETE' })
       if (activeList === String(listId)) setActiveList(null)
       else await load()
-    } catch (err) {
-      setError(errorText(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const list = user ? items : []
-  const has = (movieId) => list.some((item) => itemMovieId(item) === String(movieId))
+    })
 
   return {
     user,
-    items: list,
-    lists: user ? lists : [],
+    items,
+    lists,
     activeList,
     selectList: setActiveList,
-    loading: Boolean(user) && loading,
+    loading,
     busy,
     error,
-    has,
-    add,
     remove,
     createList,
     renameList,

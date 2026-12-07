@@ -4,7 +4,6 @@ import './search.css'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
-
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') || ''
@@ -26,11 +25,9 @@ function SearchPage() {
     setLoading(true)
     fetch(`${API_URL}/api/movies/search?q=${encodeURIComponent(query)}`)
       .then((response) => response.json())
-      .then((data) => {
-        setMovies(data.results || [])
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+      .then((data) => setMovies(data.results || []))
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [query])
 
   const handleSubmit = (event) => {

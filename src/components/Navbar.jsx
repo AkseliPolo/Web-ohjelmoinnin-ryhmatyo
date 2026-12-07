@@ -95,9 +95,9 @@ function Navbar() {
           <div className="fullmenu-content">
             <div className="fullmenu-column">
               <h2>Elokuvat</h2>
-              <Link to="/" onClick={() => setOpen(false)}>Etusivu</Link>
-              <Link to="/browse" onClick={() => setOpen(false)}>Selaa elokuvia</Link>
-              <Link to="/watchlist" onClick={() => setOpen(false)}>Katselulista</Link>
+              <Link to="/" onClick={close}>Etusivu</Link>
+              <Link to="/browse" onClick={close}>Selaa elokuvia</Link>
+              <Link to="/watchlist" onClick={close}>Katselulista</Link>
             </div>
 
             <div className="fullmenu-column">
