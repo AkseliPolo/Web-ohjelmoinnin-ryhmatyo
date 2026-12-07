@@ -18,12 +18,6 @@ const Icon = ({ children }) => (
   </svg>
 )
 
-const FilmIcon = () => (
-  <Icon>
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <path d="M7 3v18M17 3v18M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4" />
-  </Icon>
-)
 
 const SearchIcon = () => (
   <Icon>
@@ -60,7 +54,6 @@ function Navbar() {
     <>
       <nav className="my-navbar">
         <Link className="my-navbar-brand" to="/">
-          <FilmIcon />
           Elokuva nettisivu
         </Link>
 
@@ -92,7 +85,6 @@ function Navbar() {
         <div className="fullmenu" role="dialog" aria-modal="true" aria-label="Valikko">
           <div className="my-navbar">
             <Link className="my-navbar-brand" to="/" onClick={close}>
-              <FilmIcon />
               Elokuva nettisivu
             </Link>
             <button className="my-navbar-btn" type="button" aria-label="Sulje valikko" onClick={close}>
@@ -103,9 +95,9 @@ function Navbar() {
           <div className="fullmenu-content">
             <div className="fullmenu-column">
               <h2>Elokuvat</h2>
-              <Link to="/" onClick={() => setOpen(false)}>Etusivu</Link>
-              <Link to="/browse" onClick={() => setOpen(false)}>Selaa elokuvia</Link>
-              <Link to="/watchlist" onClick={() => setOpen(false)}>Katselulista</Link>
+              <Link to="/" onClick={close}>Etusivu</Link>
+              <Link to="/browse" onClick={close}>Selaa elokuvia</Link>
+              <Link to="/watchlist" onClick={close}>Katselulista</Link>
             </div>
 
             <div className="fullmenu-column">

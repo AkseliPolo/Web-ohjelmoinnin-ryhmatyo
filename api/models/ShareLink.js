@@ -26,33 +26,6 @@ const createGroupInviteLink = async (groupId, userId, expiresAt, maxUses) => {
   return result.rows[0]
 }
 
-// Ryhmän voimassa olevat kutsulinkit
-const listGroupInviteLinks = async (groupId) => {
-  const result = await pool.query(
-    `SELECT ${LINK_COLUMNS}
-     FROM share_links
-     WHERE group_id = $1
-       AND link_type = 'group_invite'
-       AND revoked = false
-       AND (expires_at IS NULL OR expires_at > NOW())
-       AND (max_uses IS NULL OR use_count < max_uses)
-     ORDER BY created_at DESC, id DESC`,
-    [groupId]
-  )
-  return result.rows
-}
-
-const revokeGroupInviteLink = async (groupId, linkId) => {
-  const result = await pool.query(
-    `UPDATE share_links
-     SET revoked = true
-     WHERE id = $1 AND group_id = $2 AND link_type = 'group_invite' AND revoked = false
-     RETURNING id`,
-    [linkId, groupId]
-  )
-  return result.rows[0]
-}
-
 // Linkin esikatselu: ryhmän tiedot ja kuuluuko katsoja jo ryhmään
 const getInviteByToken = async (token, viewerId) => {
   const result = await pool.query(
@@ -181,8 +154,6 @@ export {
   // ryhmien kutsulinkit
   getLinkProblem,
   createGroupInviteLink,
-  listGroupInviteLinks,
-  revokeGroupInviteLink,
   getInviteByToken,
   joinViaInvite,
   // katselulistan jakolinkit

@@ -4,13 +4,7 @@ import { create, getGroup, listAll, listMine } from '../controllers/GroupControl
 import { requestToJoin, getRequests, decide } from '../controllers/GroupRequestController.js'
 import { listMembers, leave } from '../controllers/GroupMemberController.js'
 import { listMessages, postMessage } from '../controllers/GroupMessageController.js'
-import {
-  createLink,
-  listLinks,
-  revokeLink,
-  previewInvite,
-  joinInvite
-} from '../controllers/GroupInviteLinkController.js'
+import { createLink, previewInvite, joinInvite } from '../controllers/GroupInviteLinkController.js'
 
 const router = Router()
 
@@ -30,8 +24,6 @@ router.get('/:id/requests', getRequests)
 router.patch('/:id/requests/:requestId', decide)
 
 router.post('/:id/invite-links', createLink)
-router.get('/:id/invite-links', listLinks)
-router.delete('/:id/invite-links/:linkId', revokeLink)
 
 router.get('/:id/members', listMembers)
 router.delete('/:id/members/me', leave)

@@ -6,6 +6,12 @@ import TopLists from './TopLists'
 const API_URL = import.meta.env.VITE_API_URL || ''
 const SLIDE_MS = 6000
 
+const Arrow = ({ d }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+
 function FeaturedMovies() {
   const [movies, setMovies] = useState([])
   const [index, setIndex] = useState(0)
@@ -27,7 +33,7 @@ function FeaturedMovies() {
   useEffect(() => {
     fetch(`${API_URL}/api/movies/featured`)
       .then((response) => response.json())
-      .then((data) => setMovies(data))
+      .then(setMovies)
   }, [])
 
   useEffect(() => {
@@ -72,25 +78,11 @@ function FeaturedMovies() {
 
         {movies.length > 1 && (
           <>
-            <button
-              className="slider-arrow prev"
-              type="button"
-              aria-label="Edellinen elokuva"
-              onClick={() => go(-1)}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
+            <button className="slider-arrow prev" type="button" aria-label="Edellinen elokuva" onClick={() => go(-1)}>
+              <Arrow d="M15 5l-7 7 7 7" />
             </button>
-            <button
-              className="slider-arrow next"
-              type="button"
-              aria-label="Seuraava elokuva"
-              onClick={() => go(1)}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
+            <button className="slider-arrow next" type="button" aria-label="Seuraava elokuva" onClick={() => go(1)}>
+              <Arrow d="M9 5l7 7-7 7" />
             </button>
           </>
         )}
@@ -107,8 +99,9 @@ function FeaturedMovies() {
           />
         ))}
       </div>
-    <TopLists />
-   </div>
+
+      <TopLists />
+    </div>
   )
 }
 

@@ -10,18 +10,7 @@ import {
   getDefaultListId
 } from '../models/Watchlist.js'
 import { ensureMovie } from '../services/movieCache.js'
-
-const httpError = (status, message) => {
-  const error = new Error(message)
-  error.status = status
-  return error
-}
-
-const parseId = (value) => {
-  const id = Number(value)
-  if (!Number.isInteger(id) || id < 1) throw httpError(400, 'Virheellinen id')
-  return id
-}
+import { httpError, parseId } from '../services/httpHelpers.js'
 
 const optionalId = (value) =>
   value === undefined || value === '' || value === null ? null : parseId(value)

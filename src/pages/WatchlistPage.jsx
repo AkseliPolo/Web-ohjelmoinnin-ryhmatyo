@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useWatchlist, itemMovieId } from '../components/useWatchlist'
+import { useWatchlist } from '../components/useWatchlist'
 import WatchlistCard from '../components/WatchlistCard'
 import WatchlistShare from '../components/WatchlistShare'
 import '../components/watchlist.css'
@@ -159,8 +159,8 @@ function WatchlistPage() {
       <div className="watchlist-grid">
         {items.map((item) => (
           <WatchlistCard
-            key={itemMovieId(item)}
-            movieId={itemMovieId(item)}
+            key={item.tmdb_id}
+            movieId={item.tmdb_id}
             onRemove={remove}
             disabled={busy}
           />

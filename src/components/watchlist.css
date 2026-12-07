@@ -1,4 +1,6 @@
 .watchlist-toggle-wrap {
+  position: relative;
+  display: inline-block;
   margin-bottom: 1rem;
 }
 
@@ -169,10 +171,6 @@
 .watchlist-suggestion:hover {
   border-color: #a78bfa;
   color: #fff;
-}
-.watchlist-toggle-wrap {
-  position: relative;
-  display: inline-block;
 }
 
 .watchlist-menu {
