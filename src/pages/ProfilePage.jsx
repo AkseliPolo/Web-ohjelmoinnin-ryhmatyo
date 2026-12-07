@@ -20,6 +20,16 @@ async function request(path, options = {}) {
   return data
 }
 
+async function loadWatchlists() {
+  const lists = await request('/api/watchlist/lists')
+  return Promise.all(
+    lists.map(async (list) => ({
+      ...list,
+      items: await request(`/api/watchlist?list=${list.id}`)
+    }))
+  )
+}
+
 function ReviewRow({ review, onChange, onRemove, onError }) {
   const [editing, setEditing] = useState(false)
   const [rating, setRating] = useState(review.rating)
@@ -62,17 +72,61 @@ function ReviewRow({ review, onChange, onRemove, onError }) {
   )
 }
 
+function WatchlistGroup({ list, open, onToggle, onRemoveMovie }) {
+  return (
+    <li className="profile-item p-0">
+      <button
+        type="button"
+        className="profile-row w-100 bg-transparent border-0 text-start p-3"
+        style={{ color: 'inherit' }}
+        onClick={onToggle}
+        aria-expanded={open}
+      >
+        <strong>{list.name} ({list.items.length})</strong>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="profile-list px-3 pb-3 mb-0">
+          {list.items.length === 0 && <li className="text-secondary">Ei elokuvia</li>}
+          {list.items.map((m) => (
+            <li key={m.tmdb_id} className="profile-item profile-row">
+              <Link to={`/movies/${m.tmdb_id}`}>{m.title} ({m.release_year})</Link>
+              <button
+                className="btn btn-outline-danger btn-sm"
+                onClick={() => onRemoveMovie(list.id, m.tmdb_id)}
+              >Poista</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+
 function ProfilePage() {
   const { user } = useAuth()
   const [reviews, setReviews] = useState([])
   const [groups, setGroups] = useState([])
-  const [watchlist, setWatchlist] = useState([])
+  const [watchlists, setWatchlists] = useState([])
+  const [openList, setOpenList] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!user) return
-    Promise.all([request('/api/reviews/mine'), request('/api/groups/mine'), request('/api/watchlist')])
-      .then(([r, g, w]) => { setReviews(r); setGroups(g); setWatchlist(w) })
+    Promise.all([request('/api/reviews/mine'), request('/api/groups/mine'), loadWatchlists()])
+      .then(([r, g, w]) => { setReviews(r); setGroups(g); setWatchlists(w) })
       .catch((err) => setError(err.message))
   }, [user])
 
@@ -84,6 +138,21 @@ function ProfilePage() {
     try {
       await request(path, { method: 'DELETE' })
       setList((list) => list.filter(keep))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const removeFromWatchlist = async (listId, tmdbId) => {
+    try {
+      await request(`/api/watchlist/${tmdbId}?list=${listId}`, { method: 'DELETE' })
+      setWatchlists((lists) =>
+        lists.map((l) =>
+          String(l.id) === String(listId)
+            ? { ...l, items: l.items.filter((m) => String(m.tmdb_id) !== String(tmdbId)) }
+            : l
+        )
+      )
     } catch (err) {
       setError(err.message)
     }
@@ -126,16 +195,17 @@ function ProfilePage() {
         ))}
       </ul>
 
-      <h2>Katselulista ({watchlist.length}) <Link className="profile-more" to="/watchlist">Avaa lista</Link></h2>
+      <h2>Katselulistat ({watchlists.length}) <Link className="profile-more" to="/watchlist">Avaa listat</Link></h2>
+      {watchlists.length === 0 && <p className="text-secondary">Ei katselulistoja.</p>}
       <ul className="profile-list">
-        {watchlist.map((m) => (
-          <li key={m.tmdb_id} className="profile-item profile-row">
-            <Link to={`/movies/${m.tmdb_id}`}>{m.title} ({m.release_year})</Link>
-            <button
-              className="btn btn-outline-danger btn-sm"
-              onClick={() => remove(`/api/watchlist/${m.tmdb_id}`, setWatchlist, (x) => x.tmdb_id !== m.tmdb_id)}
-            >Poista</button>
-          </li>
+        {watchlists.map((list) => (
+          <WatchlistGroup
+            key={list.id}
+            list={list}
+            open={String(openList) === String(list.id)}
+            onToggle={() => setOpenList((cur) => (String(cur) === String(list.id) ? null : list.id))}
+            onRemoveMovie={removeFromWatchlist}
+          />
         ))}
       </ul>
     </div>
