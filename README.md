@@ -1,532 +1,189 @@
-# Docker Full-Stack Example
+# Movie website
 
-This project is a beginner-friendly example of running a full-stack application with **Docker Compose**.
+A web app for groups of friends and film clubs to discover movies, review them and share recommendations within their own group.
 
-It contains three services:
+Built as a group project for the OAMK *Web Programming Application Project* course.
 
-- **Frontend** — React + Vite
-- **Backend** — Node.js + Express
-- **Database** — PostgreSQL
+**Live app:** https://movieappp-api-h0c4czgzbjbdanf2.westeurope-01.azurewebsites.net
+
+## Features
+
+- **Browse and search movies:** featured movies, top 10 lists, search by title, and filters by genre, year, actor and rating. Movie data comes from [TMDB](https://www.themoviedb.org/).
+- **Movie page:** poster, details, trailer, similar movies, and where to watch in Finland (in theaters now, streaming, rent or buy).
+- **Reviews:** rate movies 1–5 stars and write reviews, then edit or delete them later.
+- **Watchlists:** save movies to one or more named watchlists, and share a watchlist with a link that works without logging in.
+- **Groups:** create groups, request to join, approve or reject members, chat in the group, and invite people with invite links.
+- **User accounts:** register, log in, and a profile page with your reviews, groups and watchlist.
+
+## Tech stack
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, React Router, Bootstrap |
+| Backend | Node.js 24, Express 5 |
+| Database | PostgreSQL 18 |
+| Authentication | JWT in an HTTP-only cookie, passwords is hashed with bcrypt |
+| External API | TMDB  |
+| Development | Docker Compose, ESLint, Vitest |
+| Deployment | Azure App Service, Azure Database for PostgreSQL, GitHub Actions |
 
 ```text
-Browser
-   │
-   ▼
-Frontend :5173
-   │
-   ▼
-Backend :3000
-   │
-   ▼
-PostgreSQL :5432
+Browser ──► Frontend (React)  :5173
+              │
+              ▼
+            Backend (Express) :3000 ──► TMDB API
+              │
+              ▼
+            PostgreSQL        :5433 (Docker)
 ```
 
-Docker Compose starts and connects all three services.
+## Getting started
 
----
-
-## Requirements
-
-Install:
+### Requirements
 
 - Git
 - Docker Desktop
+- A TMDB API key (free): https://www.themoviedb.org/settings/api
 
-### Important: start Docker Desktop
-
-Docker Desktop must be running before you use Docker commands.
-
-You can check it with:
-
-```bash
-docker version
-```
-
-You should see information about both **Client** and **Server**.
-
-If Windows shows an error similar to:
+## Project structure
 
 ```text
-open //./pipe/dockerDesktopLinuxEngine:
-The system cannot find the file specified.
+├── api/                    Backend (Express)
+│   ├── app.js              Express app, middleware and routes
+│   ├── routes/             URL routes
+│   ├── controllers/        Request handling and validation
+│   ├── models/             Database queries (pg)
+│   ├── services/           TMDB client and helpers
+│   ├── middleware/         Authentication
+│   └── database/           SQL schema
+├── src/                    Frontend (React)
+│   ├── pages/              Pages (one per route)
+│   ├── components/         Reusable components and styles
+│   ├── context/            Login state (AuthContext)
+│   └── api.js              Fetch helper
+├── tests/                  Vitest unit and integration tests
+├── Docs/                   Requirements, ER diagram, sprints
+├── watchlists.sql          Migration for multiple watchlists
+└── docker-compose.yml      Frontend, backend and database services
 ```
 
-start Docker Desktop and wait until Docker is running.
+## Database
+
+![ER diagram](Docs/ER-kaavio.png)
+
+Main tables: `users`, `movies`, `reviews`, `watchlists`, `watchlist_items`, `groups`, `group_members`, `group_join_requests`, `group_messages` and `share_links`.
+
+
+## Authentication
 
----
+After a successful login the backend sets the JWT in an **HTTP-only cookie** . The browser sends the cookie automatically, and JavaScript cannot read it.
 
-## Get the project
+## API
 
-If you only want to try the Docker example, you can clone the repository normally:
+All endpoints start with `/api`.  mean that the user must be logged in.
 
-```bash
-git clone https://github.com/OAMK-advanced-web-applications-project/docker_sample.git
-cd docker_sample
-```
+### Users
 
-### Using the example as a starting point for your own project
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/users/register` | Create an account |
+| POST | `/users/login` | Log in and set the auth cookie |
+| POST | `/users/logout` | Log out and clear the cookie |
+| GET | `/users/me`  | Current user |
 
-If you use this example as the starting point for your **own course project**, you should create your own Git repository.
+### Movies
 
-If you simply clone this repository, Git still remembers the original repository as its remote (`origin`). Instead, clone the example, remove its Git history, and initialize a new repository for your own project.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/movies/featured` | Featured movies for the front page |
+| GET | `/movies/popular` | Top 10 popular movies |
+| GET | `/movies/latest` | Latest movies in Finnish theaters |
+| GET | `/movies/people/popular` | Top 10 popular actors |
+| GET | `/movies/search?q=` | Search by title |
+| GET | `/movies/discover` | Filter by `genre`, `year`, `yearFrom`, `yearTo`, `cast`, `crew`, `minRating`, `sort` |
+| GET | `/movies/genres` | Genre list |
+| GET | `/movies/people?q=` | Search for people |
+| GET | `/movies/:id` | Movie details and trailer |
+| GET | `/movies/:id/recommendations` | Similar movies |
+| GET | `/movies/:id/availability` | Theaters and watch providers in Finland |
 
-First clone the example:
+### Reviews
 
-```bash
-git clone https://github.com/OAMK-advanced-web-applications-project/docker_sample.git
-cd docker_sample
-```
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/reviews/movie/:movieId` | Reviews of a movie |
+| POST | `/reviews/movie/:movieId` | Create or update your review |
+| GET | `/reviews/mine` | Your reviews |
+| PUT | `/reviews/:id` | Edit a review |
+| DELETE | `/reviews/:id` | Delete a review |
 
-You can also rename the project directory to match your own project.
+### Watchlists
 
-Then remove the existing `.git` directory.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/watchlist` | Movies in your watchlists |
+| GET | `/watchlist/:tmdbId` | Check if a movie is saved |
+| POST | `/watchlist/:tmdbId` | Add a movie |
+| DELETE | `/watchlist/:tmdbId` | Remove a movie |
+| GET, POST | `/watchlist/lists` | List or create watchlists |
+| PATCH, DELETE | `/watchlist/lists/:listId` | Rename or delete a watchlist |
+| GET, POST, DELETE | `/watchlist/share` | Get, create or revoke your share link |
+| GET | `/shared/watchlist/:token` | View a shared watchlist (no login needed) |
 
-### Windows PowerShell
+### Groups
 
-```powershell
-Remove-Item -Recurse -Force .git
-```
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/groups` | All groups |
+| GET | `/groups/mine` | Your groups |
+| POST | `/groups` | Create a group |
+| GET | `/groups/:id` | Group details |
+| POST | `/groups/:id/requests` | Request to join |
+| GET | `/groups/:id/requests` | Pending requests (admin) |
+| PATCH | `/groups/:id/requests/:requestId` | Approve or reject (admin) |
+| GET | `/groups/:id/members` | Members |
+| DELETE | `/groups/:id/members/me` | Leave the group |
+| GET, POST | `/groups/:id/messages` | Read or send chat messages |
+| POST | `/groups/:id/invite-links` | Create an invite link (admin) |
+| GET | `/groups/invites/:token` | Preview an invite |
+| POST | `/groups/invites/:token/join` | Join with an invite link |
 
-### Windows Command Prompt
+Errors are returned as `{ "error": { "message": "...", "status": 400 } }`.
 
-```cmd
-rmdir /s /q .git
-```
+## Scripts
 
-### Linux/macOS
+| Command | Description |
+| --- | --- |
+| `npm run dev:web` | Start the frontend (Vite) |
+| `npm run dev:api` | Start the backend with auto-reload |
+| `npm run build` | Build the frontend into `dist/` |
+| `npm start` | Start the backend in production mode |
+| `npm test` | Run unit tests |
+| `npm run test:integration` | Run integration tests |
+| `npm run lint` | Run ESLint |
 
-```bash
-rm -rf .git
-```
+## Deployment
 
-> **Be careful:** make sure you are inside the correct project directory before removing `.git`.
+The `main` branch deploys automatically with GitHub Actions to Azure App Services.
 
-The project files are still there, but the connection to the original Git repository and its Git history have now been removed.
+We did testings on the `testi` branch and merged to `main` with pull requests.
 
-Initialize a new Git repository:
+## SCRUM
 
-```bash
-git init
-git add .
-git commit -m "Initial project"
-```
+The project was built in multiple SCRUM in sprints. Some of our sprints were more efficient and had many tasks done in a sprint, but in some sprints we as a group had some stuff outside of school that made some of the sprints not so efficient. 
 
-Create a new empty repository for your project on GitHub.
+![Burn-up chart](Docs/scrum-burnup.png)
 
-Then connect your local project to your new GitHub repository:
+## Documentation
 
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git branch -M main
-git push -u origin main
-```
+- [Requirements specification](Docs/vaatimusmaarittely.md)
+- [Definition of done](Docs/definition-of-done.md)
+- [ER diagram](Docs/ER-kaavio.png)
+- [Sprints](Docs/sprints)
 
-Replace `YOUR_USERNAME` and `YOUR_REPOSITORY` with your own GitHub username and repository name.
+## Team
 
-You can verify the configured remote with:
-
-```bash
-git remote -v
-```
-
-It should now show **your own repository**, not the original `docker_sample` repository.
-
-### Alternative: fork the repository
-
-Another possibility is to **fork** this repository on GitHub and then clone your fork.
-
-A fork keeps the Git history and the relationship to the original repository. This can be useful when you want to continue following changes made to the original project.
-
-For this course project, creating a fresh Git repository using the instructions above is usually simpler.
-
----
-
-## Create `.env`
-
-The repository contains:
-
-```text
-.env.example
-```
-
-Create your own `.env` file from it.
-
-### Option 1: File Explorer
-
-This may be easiest if you are not comfortable using the terminal.
-
-1. Open the project folder in File Explorer.
-2. Make a copy of `.env.example`.
-3. Rename the copy to:
-
-```text
-.env
-```
-
-Make sure the file is really named `.env` and not something like:
-
-```text
-.env.txt
-```
-
-### Option 2: Windows PowerShell
-
-```powershell
-Copy-Item .env.example .env
-```
-
-### Option 3: Windows Command Prompt
-
-```cmd
-copy .env.example .env
-```
-
-### Option 4: Linux/macOS
-
-```bash
-cp .env.example .env
-```
-
-The project should now contain both:
-
-```text
-.env.example
-.env
-```
-
-`.env.example` is stored in Git as an example configuration.
-
-`.env` is your local configuration file and should **not** be committed to Git.
-
----
-
-## Start the application
-
-Make sure Docker Desktop is running.
-
-Then run:
-
-```bash
-docker compose up --build
-```
-
-The first start may take some time because Docker needs to download images and install dependencies.
-
-When the services have started, open:
-
-```text
-Frontend: http://localhost:5173
-Backend:  http://localhost:3000
-Health:   http://localhost:3000/api/health
-```
-
----
-
-## Check container status
-
-Open another terminal in the project directory and run:
-
-```bash
-docker compose ps
-```
-
-You should see three services:
-
-```text
-frontend
-backend
-database
-```
-
-The `backend` and `database` services should eventually show as healthy.
-
----
-
-## How the containers communicate
-
-The backend connects to PostgreSQL using:
-
-```text
-database:5432
-```
-
-not:
-
-```text
-localhost:5432
-```
-
-Inside Docker Compose, the service name `database` acts as the hostname.
-
-From your own computer, PostgreSQL is available at:
-
-```text
-localhost:5432
-```
-
-For example, pgAdmin can use:
-
-```text
-Host: localhost
-Port: 5432
-Database: mydb
-Username: postgres
-Password: root
-```
-
----
-
-## Stop the application
-
-Stop and remove the containers:
-
-```bash
-docker compose down
-```
-
-The PostgreSQL data remains stored in a Docker volume.
-
-To also delete the database volume:
-
-```bash
-docker compose down -v
-```
-
-Be careful: `-v` deletes the database data.
-
----
-
-## View logs
-
-All services:
-
-```bash
-docker compose logs
-```
-
-Backend:
-
-```bash
-docker compose logs backend
-```
-
-Database:
-
-```bash
-docker compose logs database
-```
-
-Follow logs continuously:
-
-```bash
-docker compose logs -f
-```
-
----
-
-## Common problems
-
-### Docker cannot connect
-
-Make sure Docker Desktop is running.
-
-Check:
-
-```bash
-docker version
-```
-
-You should see both Client and Server information.
-
----
-
-### A service does not start
-
-Check the status of the services:
-
-```bash
-docker compose ps
-```
-
-Then inspect the logs:
-
-```bash
-docker compose logs
-```
-
-For example:
-
-```bash
-docker compose logs backend
-```
-
-or:
-
-```bash
-docker compose logs database
-```
-
----
-
-### PostgreSQL port 5432 is already in use
-
-If you already have PostgreSQL installed on your computer, it may already be using port `5432`.
-
-Docker cannot use the same host port at the same time.
-
-You have three options.
-
-#### Option 1: Stop PostgreSQL using Windows Services
-
-1. Open the Start menu.
-2. Search for **Services**.
-3. Open the **Services** application.
-4. Look for a PostgreSQL service, for example:
-
-```text
-postgresql-x64-17
-postgresql-x64-18
-```
-
-The exact name depends on the installed PostgreSQL version.
-
-5. Right-click the PostgreSQL service.
-6. Select **Stop**.
-
-After that, start the Docker application again:
-
-```bash
-docker compose up
-```
-
-You can start your local PostgreSQL service again later from the same Services application.
-
-#### Option 2: Stop PostgreSQL from the terminal
-
-First, find the PostgreSQL service name.
-
-In PowerShell:
-
-```powershell
-Get-Service *postgres*
-```
-
-You should see something similar to:
-
-```text
-Status   Name                DisplayName
-------   ----                -----------
-Running  postgresql-x64-18   postgresql-x64-18
-```
-
-Then stop the service:
-
-```powershell
-Stop-Service postgresql-x64-18
-```
-
-Replace `postgresql-x64-18` with the actual service name shown on your computer.
-
-If PowerShell reports a permission error, open **PowerShell as Administrator** and try again.
-
-You can start PostgreSQL again later with:
-
-```powershell
-Start-Service postgresql-x64-18
-```
-
-Alternatively, from an **Administrator Command Prompt** you can use:
-
-```cmd
-net stop postgresql-x64-18
-```
-
-and start it again with:
-
-```cmd
-net start postgresql-x64-18
-```
-
-#### Option 3: Use another host port
-
-Instead of stopping your locally installed PostgreSQL, change this in `.env`:
-
-```env
-DB_EXPOSED_PORT=5432
-```
-
-to:
-
-```env
-DB_EXPOSED_PORT=5433
-```
-
-Then restart the Docker application:
-
-```bash
-docker compose down
-docker compose up
-```
-
-PostgreSQL inside Docker still listens on port:
-
-```text
-5432
-```
-
-but from your computer you now connect to:
-
-```text
-localhost:5433
-```
-
-For example, pgAdmin would use:
-
-```text
-Host: localhost
-Port: 5433
-Database: mydb
-Username: postgres
-Password: root
-```
-
-The backend does **not** need to change.
-
-It still connects to:
-
-```text
-database:5432
-```
-
-because the containers communicate through Docker's internal network.
-
----
-
-### I changed `init.sql`, but nothing changed
-
-`init.sql` is normally executed only when PostgreSQL creates a new database volume.
-
-To create a fresh database:
-
-```bash
-docker compose down -v
-docker compose up
-```
-
-**Warning:** this deletes the existing Docker database data.
-
----
-
-## Basic Docker concepts used in this example
-
-- **Dockerfile** — instructions for building an image
-- **Image** — template used to create containers
-- **Container** — running application environment
-- **Docker Compose** — manages multiple containers
-- **Port mapping** — exposes a container service to your computer
-- **Volume** — stores persistent data
-- **Bind mount** — makes local source files available inside a container
-- **Healthcheck** — checks whether a service is ready
-- **Service name** — allows containers to find each other, for example `database`
-
-More detailed explanations and exercises are provided separately in the course material.
+- [Akseli Polojärvi](https://github.com/AkseliPolo)
+- [Kasperi Salmela](https://github.com/kasperisalmela)
+- [Niklas Lampinen](https://github.com/NNIKLASS)
+- [Tuomo Salo](https://github.com/tuomosalo95)
